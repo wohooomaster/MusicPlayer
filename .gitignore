@@ -1,0 +1,10 @@
+# 运行时生成（含本机路径、播放进度与日志）
+config.json
+musicplayer.log
+
+# 编译产物
+*.exe
+
+# 本地音乐与歌词（体积大、通常有版权，不放进仓库）
+music/
+lyric/

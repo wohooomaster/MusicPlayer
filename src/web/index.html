@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>静听 · 本地音乐播放器</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">♫</div>
+      <div class="brand-text">
+        <div class="brand-title">静听</div>
+        <div class="brand-sub">本地音乐播放器</div>
+      </div>
+    </div>
+    <div class="folders">
+      <div class="folder">
+        <span class="flabel">音乐</span>
+        <span id="musicDirText" class="fpath">未设置</span>
+      </div>
+      <div class="folder">
+        <span class="flabel">歌词</span>
+        <span id="lyricsDirText" class="fpath">未设置</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="btnPickMusic" class="btn primary">选择音乐文件夹</button>
+      <button id="btnPickLyrics" class="btn">选择歌词文件夹</button>
+      <button id="btnRescan" class="btn ghost" title="重新扫描音乐文件夹">刷新</button>
+      <button id="btnQuit" class="btn ghost" title="退出播放器">退出</button>
+    </div>
+  </header>
+
+  <main class="cols">
+    <section class="col library">
+      <div class="col-head">
+        <h2>音乐库 <span id="trackCount" class="count">0</span></h2>
+        <input id="search" class="search" type="search" placeholder="搜索歌名 / 歌手 / 专辑" autocomplete="off">
+      </div>
+      <div id="libraryList" class="list"></div>
+      <div id="libraryEmpty" class="empty">
+        <div class="empty-icon">♫</div>
+        <p>音乐库还是空的</p>
+        <p class="hint">点击右上角「选择音乐文件夹」导入本地音乐</p>
+      </div>
+    </section>
+
+    <section class="col stage">
+      <div class="now">
+        <div class="cover-wrap">
+          <img id="cover" class="cover" alt="专辑封面">
+          <div id="coverFallback" class="cover-fallback">♫</div>
+        </div>
+        <div class="now-text">
+          <h1 id="nowTitle">未播放</h1>
+          <div id="nowArtist" class="now-sub">选择一首歌开始播放</div>
+          <div id="nowAlbum" class="now-sub dim"></div>
+        </div>
+        <div class="now-actions">
+          <button id="btnRevealLyric" class="mini" title="在资源管理器中打开歌词文件夹">打开歌词文件夹</button>
+        </div>
+      </div>
+      <div id="lyrics" class="lyrics">
+        <div id="lyricInner" class="lyric-inner">
+          <div class="lyric-empty">暂无歌词</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="col queue">
+      <div class="col-head">
+        <h2>播放列表 <span id="queueCount" class="count">0</span></h2>
+        <button id="btnClearQueue" class="mini">清空</button>
+      </div>
+      <div id="queueList" class="list queue-list"></div>
+      <div id="queueEmpty" class="empty small">
+        <p>播放列表为空</p>
+        <p class="hint">在音乐库中点击歌曲即可加入</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="player">
+    <div class="progress-row">
+      <span id="curTime" class="time">00:00</span>
+      <input id="seek" class="seek range" type="range" min="0" max="1000" step="1" value="0" aria-label="播放进度">
+      <span id="durTime" class="time">--:--</span>
+    </div>
+    <div class="control-row">
+      <div class="controls">
+        <button id="btnPrev" class="ctl" title="上一首">
+          <svg viewBox="0 0 24 24" width="22" height="22"><path d="M7 5h2.4v14H7zM19 5.6v12.8L9.8 12z" fill="currentColor"/></svg>
+        </button>
+        <button id="btnPlay" class="ctl play" title="播放 / 暂停">
+          <svg class="icon icon-play" viewBox="0 0 24 24" width="24" height="24"><path d="M8 5.2v13.6L19 12z" fill="currentColor"/></svg>
+          <svg class="icon icon-pause" viewBox="0 0 24 24" width="24" height="24"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" fill="currentColor"/></svg>
+        </button>
+        <button id="btnNext" class="ctl" title="下一首">
+          <svg viewBox="0 0 24 24" width="22" height="22"><path d="M14.6 5H17v14h-2.4zM5 5.6v12.8L14.2 12z" fill="currentColor"/></svg>
+        </button>
+        <button id="btnMode" class="ctl mode" title="播放模式：顺序播放">顺序</button>
+      </div>
+      <div class="mini-now">
+        <div id="miniTitle" class="mini-title">未播放</div>
+        <div id="miniArtist" class="mini-artist"></div>
+      </div>
+      <div class="volume-box">
+        <button id="btnMute" class="ctl" title="静音">
+          <svg class="icon icon-vol" viewBox="0 0 24 24" width="20" height="20"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.4 8.6a5 5 0 0 1 0 6.8" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+          <svg class="icon icon-mute" viewBox="0 0 24 24" width="20" height="20"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9.5l4.5 5M20.5 9.5L16 14.5" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+        </button>
+        <input id="volume" class="volume range" type="range" min="0" max="100" step="1" value="80" aria-label="音量">
+      </div>
+    </div>
+  </footer>
+</div>
+<audio id="audio" preload="metadata"></audio>
+<div id="toast" class="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
